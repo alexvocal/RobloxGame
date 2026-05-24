@@ -187,14 +187,28 @@ local function spawnCircle(note, comboNum)
 	arcStroke.Color     = OsuConfig.COLORS.approach
 	arcStroke.Thickness = 2
 
-	-- Tween : approach ring se rétracte jusqu'au cercle en AR_SECONDS
-	TweenService:Create(approach,
+	-- Tween 1 : approach ring se rétracte jusqu'au cercle en AR_SECONDS
+	-- Tween 2 : continue à rétrécir jusqu'à 0 (disparaît) sur la fenêtre 50ms
+	-- → le bord du ring touche le cercle exactement au bon moment, puis traverse
+	local tween1 = TweenService:Create(approach,
 		TweenInfo.new(OsuConfig.AR_SECONDS, Enum.EasingStyle.Linear),
 		{
 			Size     = UDim2.new(0, OsuConfig.CIRCLE_SIZE, 0, OsuConfig.CIRCLE_SIZE),
 			Position = UDim2.new(0, pos.X - r, 0, pos.Y - r),
 		}
-	):Play()
+	)
+	tween1.Completed:Connect(function()
+		if approach and approach.Parent then
+			TweenService:Create(approach,
+				TweenInfo.new(OsuConfig.HIT_WINDOWS["50"], Enum.EasingStyle.Linear),
+				{
+					Size     = UDim2.new(0, 0, 0, 0),
+					Position = UDim2.new(0, pos.X, 0, pos.Y),
+				}
+			):Play()
+		end
+	end)
+	tween1:Play()
 
 	-- ── Données de la note ──
 	local noteData = {
